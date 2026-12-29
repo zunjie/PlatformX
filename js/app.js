@@ -522,6 +522,42 @@ const CLOUD = {
   get authed() { return !!state.cloudSession; }
 };
 
+/* 云服务只接受与其发布域名完全一致的 Origin（严格匹配）；
+ * 其他域名（如 GitHub Pages）发起的验证码请求会被服务端 403 拒绝。 */
+function cloudAllowedOrigin() {
+  const cfg = window.cloudPublicConfig || {};
+  try { return cfg.endpoint ? new URL(cfg.endpoint).origin : ''; } catch (e) { return ''; }
+}
+function cloudOriginBlocked() {
+  const allowed = cloudAllowedOrigin();
+  if (!CLOUD.ready || !allowed) return false;
+  // 本地调试域名平台默认放行（localhost / 127.0.0.1），不误报
+  const h = location.hostname;
+  if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]') return false;
+  return location.origin !== allowed;
+}
+
+/* 验证码 / 登录错误 → 中文可读文案（未命中规则时保留原始信息兜底） */
+function loginErrText(err) {
+  const msg = String((err && (err.message || err.code)) || '');
+  if (/origin is not allowed|access_denied/i.test(msg)) {
+    return `当前域名未获云端验证码授权，请前往 ${cloudAllowedOrigin()}/ 打开后登录`;
+  }
+  if (/LimitExceeded\.PhoneNumberDailyLimit/i.test(msg)) {
+    return '该手机号今日验证码发送次数已达上限，请明天再试，或改用邮箱登录';
+  }
+  if (/LimitExceeded|throttl|too many|rate.?limit/i.test(msg)) {
+    return '发送过于频繁，请稍后再试';
+  }
+  if (/network|failed to fetch|request failed before/i.test(msg)) {
+    return '网络异常，无法连接云服务，请检查网络后重试';
+  }
+  if (/verification.?code|code is (invalid|incorrect)|invalid code|code.*(expired|mismatch)/i.test(msg)) {
+    return '验证码不正确或已过期，请重新获取';
+  }
+  return msg || '操作失败，请稍后重试';
+}
+
 /* 判断当前是否有可用会话（登录且会话有效） */
 async function refreshCloudSession() {
   if (!CLOUD.ready) { state.cloudSession = null; return null; }
@@ -821,6 +857,11 @@ function openLoginModal() {
     title: '登录 PlatformX',
     desc: '登录后任务与积分将同步到云端，多端可访问。',
     body: `
+      ${cloudOriginBlocked() ? `<div class="login-origin-warn" id="login-origin-warn">
+        <span>当前域名（${esc(location.host || location.protocol)}）未获云端授权，验证码请求会被拒绝。云端登录请在</span>
+        <a href="${esc(cloudAllowedOrigin())}/" target="_blank" rel="noopener">官方站点</a>
+        <span>进行。</span>
+      </div>` : ''}
       <div class="login-tabs">
         <button class="login-tab ${state.__loginTab === 'email' ? 'active' : ''}" data-act="login-tab" data-id="email">邮箱账号登录</button>
         <button class="login-tab ${state.__loginTab === 'phone' ? 'active' : ''}" data-act="login-tab" data-id="phone">手机号登录</button>
@@ -968,6 +1009,24 @@ function toggleNicknameEdit(editing) {
   }
 }
 
+/* 验证码发送按钮冷却（60s），避免连点触发云端频控与单号日限额 */
+function startOtpCooldown(btn, secs = 60) {
+  if (!btn) return;
+  let left = secs;
+  btn.disabled = true;
+  btn.textContent = `${left}s 后重发`;
+  const timer = setInterval(() => {
+    left -= 1;
+    if (left <= 0) {
+      clearInterval(timer);
+      btn.disabled = false;
+      btn.textContent = '获取验证码';
+      return;
+    }
+    btn.textContent = `${left}s 后重发`;
+  }, 1000);
+}
+
 /* 手机号验证码：发送 */
 async function sendOtp() {
   const phone = ($('#login-phone') || {}).value || '';
@@ -977,13 +1036,31 @@ async function sendOtp() {
     return;
   }
   if (errEl) errEl.textContent = '';
+  // 未授权域名下 CORS 预检会被拦掉，直接给出明确的域名提示，而不是模糊的「网络异常」
+  if (cloudOriginBlocked()) {
+    const text = loginErrText({ message: 'origin is not allowed' });
+    if (errEl) errEl.textContent = text;
+    toast(text, 'warn');
+    return;
+  }
   const btn = $('#login-send');
   if (btn) { btn.disabled = true; btn.textContent = '发送中…'; }
-  const sent = await cloud.auth.sendOtp({ phone });
-  if (btn) { btn.disabled = false; btn.textContent = '获取验证码'; }
-  if (sent.error) { toast(sent.error.message); return; }
+  let sent;
+  try {
+    sent = await cloud.auth.sendOtp({ phone });
+  } catch (e) {
+    sent = { error: { message: (e && e.message) || 'network' } };
+  }
+  if (sent.error) {
+    const text = loginErrText(sent.error);
+    if (btn) { btn.disabled = false; btn.textContent = '获取验证码'; }
+    if (errEl) errEl.textContent = text;
+    toast(text, 'warn');
+    return;
+  }
   state.__otp = { phone, ...sent.data };
-  toast('验证码已发送');
+  startOtpCooldown(btn);
+  toast('验证码已发送，请注意查收短信');
 }
 
 /* 邮箱验证码：发送 */
@@ -995,13 +1072,30 @@ async function sendEmailOtp() {
     return;
   }
   if (errEl) errEl.textContent = '';
+  if (cloudOriginBlocked()) {
+    const text = loginErrText({ message: 'origin is not allowed' });
+    if (errEl) errEl.textContent = text;
+    toast(text, 'warn');
+    return;
+  }
   const btn = $('#login-email-send');
   if (btn) { btn.disabled = true; btn.textContent = '发送中…'; }
-  const sent = await cloud.auth.sendOtp({ email });
-  if (btn) { btn.disabled = false; btn.textContent = '获取验证码'; }
-  if (sent.error) { toast(sent.error.message); return; }
+  let sent;
+  try {
+    sent = await cloud.auth.sendOtp({ email });
+  } catch (e) {
+    sent = { error: { message: (e && e.message) || 'network' } };
+  }
+  if (sent.error) {
+    const text = loginErrText(sent.error);
+    if (btn) { btn.disabled = false; btn.textContent = '获取验证码'; }
+    if (errEl) errEl.textContent = text;
+    toast(text, 'warn');
+    return;
+  }
   state.__otp = { email, ...sent.data };
-  toast('验证码已发送');
+  startOtpCooldown(btn);
+  toast('验证码已发送，请查收邮箱');
 }
 
 /* 验证码：登录/注册（按当前 Tab 分发邮箱 / 手机号） */
@@ -1013,13 +1107,18 @@ async function loginOtp() {
     const code = ($('#login-email-code') || {}).value || '';
     if (!pending || !pending.email || pending.email !== email) { toast('请先获取验证码'); return; }
     if (!code) { toast('请输入验证码'); return; }
-    const completed = await cloud.auth.verifyOtp({
-      email: pending.email,
-      verificationId: pending.verificationId,
-      isExistingUser: pending.isExistingUser,
-      token: code
-    });
-    if (completed.error) { toast(completed.error.message); return; }
+    let completed;
+    try {
+      completed = await cloud.auth.verifyOtp({
+        email: pending.email,
+        verificationId: pending.verificationId,
+        isExistingUser: pending.isExistingUser,
+        token: code
+      });
+    } catch (e) {
+      completed = { error: { message: (e && e.message) || 'network' } };
+    }
+    if (completed.error) { toast(loginErrText(completed.error), 'warn'); return; }
     state.__otp = null;
     state.cloudSession = completed.data.session || (await cloud.auth.getSession()).data;
   } else {
@@ -1028,13 +1127,18 @@ async function loginOtp() {
     const code = ($('#login-code') || {}).value || '';
     if (!pending || !pending.phone || pending.phone !== phone) { toast('请先获取验证码'); return; }
     if (!code) { toast('请输入验证码'); return; }
-    const completed = await cloud.auth.verifyOtp({
-      phone: pending.phone,
-      verificationId: pending.verificationId,
-      isExistingUser: pending.isExistingUser,
-      token: code
-    });
-    if (completed.error) { toast(completed.error.message); return; }
+    let completed;
+    try {
+      completed = await cloud.auth.verifyOtp({
+        phone: pending.phone,
+        verificationId: pending.verificationId,
+        isExistingUser: pending.isExistingUser,
+        token: code
+      });
+    } catch (e) {
+      completed = { error: { message: (e && e.message) || 'network' } };
+    }
+    if (completed.error) { toast(loginErrText(completed.error), 'warn'); return; }
     state.__otp = null;
     state.cloudSession = completed.data.session || (await cloud.auth.getSession()).data;
   }

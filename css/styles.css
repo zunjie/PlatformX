@@ -1211,6 +1211,8 @@ kbd {
 .login-tab.active { background: #fff; color: var(--brand); box-shadow: var(--shadow-sm); }
 .login-panel { display: flex; flex-direction: column; gap: 2px; }
 .login-note { font-size: 11.5px; color: var(--text-3); margin-top: 2px; line-height: 1.6; }
+.login-origin-warn { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 12px; padding: 8px 10px; border: 1px solid rgba(217, 154, 32, .45); border-radius: 8px; background: rgba(217, 154, 32, .12); font-size: 12px; line-height: 1.7; color: var(--text-1); }
+.login-origin-warn a { color: var(--brand); font-weight: 600; text-decoration: underline; }
 .wechat-login-btn {
   display: flex; align-items: center; justify-content: center; gap: 9px;
   width: 100%; height: 46px; margin: 6px 0 4px;

@@ -23,6 +23,9 @@
     publishableKey: PUBLIC_CONFIG.publishableKey
   });
 
+  // 暴露公开配置：供 app.js 校验当前域名是否在云端授权 Origin 内（云服务严格匹配 Origin）
+  window.cloudPublicConfig = PUBLIC_CONFIG;
+
   // 标记云服务可用
   window.cloudReady = true;
 })();
