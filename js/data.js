@@ -3,16 +3,16 @@
  */
 
 const MODELS = [
-  { id: 'deepseek-v4-pro', name: 'DeepSeek-V4-Pro', org: 'DeepSeek', params: '1.6T MoE · 49B 激活', ctx: '1M', lic: 'MIT', tags: ['通用', '推理', '代码'], note: '2026 旗舰基座，百万级上下文，推理与长文档兼顾，MIT 开源。' },
-  { id: 'deepseek-v4.1-flash', name: 'DeepSeek-V4.1-Flash', org: 'DeepSeek', params: '552B MoE · 原生视觉', ctx: '1M', lic: 'MIT', tags: ['多模态', 'Agent'], note: 'V4 家族小体量新成员，原生视觉理解，更快更省。' },
-  { id: 'kimi-k3', name: 'Kimi K3', org: 'Moonshot', params: '2.8T MoE · 104B 激活', ctx: '1M', lic: 'Kimi K3', tags: ['长文本', '推理'], note: 'KDA 混合线性注意力，超长文档与多文件资料库场景。' },
-  { id: 'glm-5.3', name: 'GLM-5.3', org: 'Zhipu', params: '~753B MoE', ctx: '200K', lic: 'GLM-5.3', tags: ['中文', 'Agent'], note: '面向复杂系统工程与长程 Agent 任务，中文表达自然。' },
-  { id: 'qwen3.8-2.4t', name: 'Qwen3.8-2.4T-A95B', org: 'Alibaba', params: '2.4T MoE · 95B 激活', ctx: '262K', lic: 'Qwen3.8', tags: ['通用', '代码'], note: '通义最大开源模型，代码与 Agent 能力业界领先。' },
-  { id: 'minimax-m3', name: 'MiniMax M3', org: 'MiniMax', params: '428B MoE · 23B 激活', ctx: '1M', lic: 'MiniMax 社区', tags: ['多模态', '代码'], note: '原生多模态混合训练，百万级上下文，Coding 与 Agent 强。' },
-  { id: 'mistral-medium-3.5', name: 'Mistral Medium 3.5', org: 'Mistral AI', params: '128B dense', ctx: '256K', lic: 'Modified MIT', tags: ['多语', '代码'], note: '密集编码模型，欧洲语系与本地化文案，低幻觉严谨风格。' },
-  { id: 'gemma-4-31b', name: 'Gemma 4 31B', org: 'Google', params: '31B dense', ctx: '256K', lic: 'Apache-2.0', tags: ['轻量', '本地'], note: '单卡可跑，混合注意力 + 可切换推理，私有化部署首选。' },
-  { id: 'llama-4-scout', name: 'Llama-4-Scout', org: 'Meta', params: '109B MoE · 17B 激活', ctx: '10M', lic: 'Llama 4', tags: ['多模态', '长文本'], note: '原生多模态，10M 超长上下文，图文混合输入兼顾。' },
-  { id: 'gpt-oss-120b', name: 'gpt-oss-120b', org: 'OpenAI', params: '117B MoE · 5.1B 激活', ctx: '131K', lic: 'Apache-2.0', tags: ['轻量', '本地'], note: '单机单卡可跑，Apache-2.0 开源，内网办公首选。' }
+  { id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash', org: 'DeepSeek', params: '763B MoE · 原生视觉', ctx: '1M', lic: 'MIT', tags: ['通用', '推理', 'Agent'], note: '调用量全球第一的开源模型，1M 上下文，代码与智能体能力顶尖。' },
+  { id: 'glm-5.3-flash', name: 'GLM 5.3 Flash', org: '智谱 Z.ai', params: '321B MoE · 32B 激活', ctx: '1M', lic: 'MIT', tags: ['中文', '长任务'], note: '性价比旗舰，长程任务能力强，中文表达自然。' },
+  { id: 'kimi-k3.1-pro', name: 'Kimi K3.1 Pro', org: 'Moonshot', params: '2.8T MoE · 104B 激活', ctx: '1M', lic: 'Kimi K3', tags: ['长文本', '推理'], note: '全球参数规模最大开源模型，KDA 混合线性注意力，超长文档强。' },
+  { id: 'mistral-5-flash', name: 'Mistral 5 Flash', org: 'Mistral AI', params: '422B MoE · 24B 激活', ctx: '1M', lic: 'Mistral 5', tags: ['多语', 'Agent'], note: '欧洲最强开源权重模型，Coding Agent 强，图文输入。' },
+  { id: 'minimax-m3.1-flash', name: 'MiniMax M3.1 Flash', org: 'MiniMax', params: '428B MoE · 23B 激活', ctx: '1M', lic: 'MiniMax 社区', tags: ['多模态', '代码'], note: '原生多模态混合训练，百万级上下文，Coding 与 Agent 强。' },
+  { id: 'qwen4-35b-a3b', name: 'Qwen4 35B A3B', org: '阿里 Qwen', params: '57B MoE · 3B 激活', ctx: '1M', lic: 'Apache-2.0', tags: ['通用', '中文'], note: '通义轻量旗舰，Apache-2.0，单卡可跑的 1M 上下文。' },
+  { id: 'mimo-v2.6-flash', name: 'MiMo-V2.6-Flash', org: '小米', params: 'MoE · 多模态', ctx: '1M', lic: 'MiMo 开源', tags: ['多模态', 'Agent'], note: '面向智能体时代的基座，文本/图像/视频/音频全模态理解。' },
+  { id: 'hy4-flash', name: 'Hy4 Flash', org: '腾讯', params: '774B MoE · 21B 激活', ctx: '1M', lic: 'Apache-2.0', tags: ['通用', '代码'], note: '腾讯混元开源旗舰，调用量增速迅猛，代码与通用任务均衡。' },
+  { id: 'qwen3.8-max', name: 'Qwen3.8-Max', org: '阿里 Qwen', params: '2.45T MoE · 95B 激活', ctx: '1M', lic: 'Qwen3.8', tags: ['通用', '多模态'], note: '通义首个开放 Max 级模型，支持文本/图像/视频输入。' },
+  { id: 'glm-5.4', name: 'GLM 5.4', org: '智谱 Z.ai', params: '754B MoE · 42B 激活', ctx: '1M', lic: 'GLM-5.4', tags: ['推理', '多模态'], note: '智谱最新旗舰，支持文本/图像/视频，中文 Agent 领先。' }
 ];
 
 /* 自定义模型：提供商预设（Base URL 仅作默认值，用户可改） */
@@ -31,23 +31,16 @@ const PROVIDERS = [
 
 /* 可搜索的模型名称目录：填写「模型名称」时用来联想，也能直接手填任意 ID */
 const MODEL_CATALOG = [
-  { model: 'deepseek-chat', name: 'DeepSeek-V4-Pro', org: 'DeepSeek', ctx: '1M', provider: 'deepseek', tags: ['通用', '推理', '代码'] },
-  { model: 'deepseek-flash', name: 'DeepSeek-V4.1-Flash', org: 'DeepSeek', ctx: '1M', provider: 'deepseek', tags: ['多模态', 'Agent'] },
-  { model: 'kimi-k3', name: 'Kimi K3', org: 'Moonshot', ctx: '1M', provider: 'moonshot', tags: ['长文本', '推理'] },
-  { model: 'glm-5.3', name: 'GLM-5.3', org: 'Zhipu', ctx: '200K', provider: 'zhipu', tags: ['中文', 'Agent'] },
-  { model: 'qwen3.8-max', name: 'Qwen3.8-Max', org: 'Alibaba', ctx: '262K', provider: 'dashscope', tags: ['通用', '中文'] },
-  { model: 'qwen3.8-2.4t-a95b', name: 'Qwen3.8-2.4T-A95B', org: 'Alibaba', ctx: '262K', provider: 'dashscope', tags: ['通用', '代码'] },
-  { model: 'MiniMax-M3', name: 'MiniMax M3', org: 'MiniMax', ctx: '1M', provider: 'minimax', tags: ['多模态', '代码'] },
-  { model: 'Mistral-Medium-3.5', name: 'Mistral Medium 3.5', org: 'Mistral AI', ctx: '256K', provider: 'custom', tags: ['多语', '代码'] },
-  { model: 'google/gemma-4-31b-it', name: 'Gemma 4 31B', org: 'Google', ctx: '256K', provider: 'openrouter', tags: ['轻量', '本地'] },
-  { model: 'meta-llama/Llama-4-Scout-17B-16E-Instruct', name: 'Llama-4-Scout', org: 'Meta', ctx: '10M', provider: 'siliconflow', tags: ['多模态', '长文本'] },
-  { model: 'gpt-oss-120b', name: 'gpt-oss-120b', org: 'OpenAI', ctx: '131K', provider: 'siliconflow', tags: ['轻量', '本地'] },
-  { model: 'gpt-oss-20b', name: 'gpt-oss-20b', org: 'OpenAI', ctx: '131K', provider: 'siliconflow', tags: ['轻量', '本地'] },
-  { model: 'qwen3.5-max', name: 'Qwen3.5-Max', org: 'Alibaba', ctx: '256K', provider: 'dashscope', tags: ['通用', '中文'] },
-  { model: 'llama3.1:70b', name: 'Llama 3.1 70B（Ollama）', org: 'Ollama', ctx: '128K', provider: 'ollama', tags: ['本地'] },
-  { model: 'qwen3:32b', name: 'Qwen3 32B（Ollama）', org: 'Ollama', ctx: '128K', provider: 'ollama', tags: ['本地', '中文'] },
-  { model: 'deepseek-ai/DeepSeek-V4', name: 'DeepSeek-V4（硅基流动）', org: 'SiliconFlow', ctx: '1M', provider: 'siliconflow', tags: ['通用'] },
-  { model: 'anthropic/claude-sonnet-4.5', name: 'Claude Sonnet 4.5（中转）', org: 'OpenRouter', ctx: '200K', provider: 'openrouter', tags: ['通用', '代码'] }
+  { model: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash', org: 'DeepSeek', ctx: '1M', provider: 'deepseek', tags: ['通用', '推理', 'Agent'] },
+  { model: 'glm-5.3-flash', name: 'GLM 5.3 Flash', org: '智谱 Z.ai', ctx: '1M', provider: 'zhipu', tags: ['中文', '长任务'] },
+  { model: 'kimi-k3.1-pro', name: 'Kimi K3.1 Pro', org: 'Moonshot', ctx: '1M', provider: 'moonshot', tags: ['推理', '代码'] },
+  { model: 'mistral-5-flash', name: 'Mistral 5 Flash', org: 'Mistral AI', ctx: '1M', provider: 'custom', tags: ['多语', 'Agent'] },
+  { model: 'minimax-m3.1-flash', name: 'MiniMax M3.1 Flash', org: 'MiniMax', ctx: '1M', provider: 'minimax', tags: ['多模态', '代码'] },
+  { model: 'qwen4-35b-a3b', name: 'Qwen4 35B A3B', org: '阿里 Qwen', ctx: '1M', provider: 'dashscope', tags: ['通用', '中文'] },
+  { model: 'mimo-v2.6-flash', name: 'MiMo-V2.6-Flash', org: '小米', ctx: '1M', provider: 'siliconflow', tags: ['多模态', 'Agent'] },
+  { model: 'hy4-flash', name: 'Hy4 Flash', org: '腾讯', ctx: '1M', provider: 'custom', tags: ['通用', '代码'] },
+  { model: 'qwen3.8-max', name: 'Qwen3.8-Max', org: '阿里 Qwen', ctx: '1M', provider: 'dashscope', tags: ['通用', '多模态'] },
+  { model: 'glm-5.4', name: 'GLM 5.4', org: '智谱 Z.ai', ctx: '1M', provider: 'zhipu', tags: ['推理', '多模态'] }
 ];
 
 const MODES = [
@@ -11694,7 +11687,7 @@ const INITIAL_TASKS = [
     id: 'task-seed-1',
     title: '把 Q3 经营数据整理成汇报',
     mode: 'office',
-    model: 'glm-5.3',
+    model: 'glm-5.3-flash',
     project: 'p2',
     status: 'done',
     createdAt: Date.now() - 1000 * 60 * 60 * 5,
@@ -11715,7 +11708,7 @@ const INITIAL_TASKS = [
     id: 'task-seed-2',
     title: '重构用户鉴权模块并补充单测',
     mode: 'dev',
-    model: 'qwen3.8-2.4t',
+    model: 'qwen3.8-max',
     project: 'p1',
     status: 'done',
     createdAt: Date.now() - 1000 * 60 * 60 * 26,
@@ -11736,7 +11729,7 @@ const INITIAL_TASKS = [
     id: 'task-seed-3',
     title: '为官网出 3 版视觉方向',
     mode: 'design',
-    model: 'llama-4-scout',
+    model: 'mimo-v2.6-flash',
     project: 'p3',
     status: 'done',
     createdAt: Date.now() - 1000 * 60 * 60 * 52,

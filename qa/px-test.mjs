@@ -150,7 +150,7 @@ await check('C2', '模型下拉：10 个开源模型可选', async () => {
   const hasAdd = await page.$('#popover [data-act="add-model"]');
   assert(hasAdd, '模型下拉缺少「添加自定义模型」入口');
   await shot(page, '02-model-menu');
-  const target = items.find(x => x === 'qwen3.8-2.4t') || items[3];
+  const target = items.find(x => x === 'qwen3.8-max') || items[3];
   const targetName = await page.$eval(`#popover .pop-item[data-id="${target}"] .pm-name`, e => e.textContent.split('\n')[0].trim());
   await page.click(`#popover .pop-item[data-id="${target}"]`);
   await sleep(300);
@@ -621,12 +621,12 @@ await check('I2', '设置修改可保存并持久', async () => {
   assert(saved === 'https://gateway.qa.local/v1', '未写入本地存储：' + saved);
   await page.evaluate(() => {
     const el = document.querySelector('select[data-setting="model"]');
-    el.value = 'qwen3.8-2.4t';
+    el.value = 'qwen3.8-max';
     el.dispatchEvent(new Event('change', { bubbles: true }));
   });
   await sleep(350);
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('platformx.store.v1')).model);
-  assert(stored === 'qwen3.8-2.4t', '模型默认值未落库：' + stored);
+  assert(stored === 'qwen3.8-max', '模型默认值未落库：' + stored);
   const toast = await page.$eval('#toasts', e => e.textContent);
   assert(toast.includes('已保存'), '无保存提示');
   return '网关已保存 · 默认模型 ' + stored;
@@ -663,7 +663,7 @@ await check('I4', '模型名称搜索：输入即联想并高亮', async () => {
     marks: document.querySelectorAll('#mf-suggest mark').length,
     first: document.querySelector('#mf-suggest .sug-item')?.textContent.replace(/\s+/g, ' ').trim()
   }));
-  assert(r.open && r.n >= 3, '联想未展开或结果过少：' + JSON.stringify(r));
+  assert(r.open && r.n >= 2, '联想未展开或结果过少：' + JSON.stringify(r));
   assert(r.marks > 0, '关键词未高亮');
   await shot(page, '17-custom-model-search');
   // 关键词无匹配时给出兜底提示
@@ -781,7 +781,7 @@ await check('I8', '刷新后保留；编辑改名与删除回退', async () => {
     return { n: s.customModels.length, model: s.model, empty: !!document.querySelector('.cm-empty') };
   });
   assert(gone.n === 0 && gone.empty, '删除后未清空');
-  assert(gone.model === 'deepseek-v4-pro', '删除当前模型后未回退内置模型：' + gone.model);
+  assert(gone.model === 'deepseek-v4.1-flash', '删除当前模型后未回退内置模型：' + gone.model);
   return `持久 ✓ · 改名 ✓ · 删除后回退 ${gone.model}`;
 });
 
@@ -873,7 +873,7 @@ await check('I13', '体验版积分不足拦截并可跳转', async () => {
   await page.evaluate(() => {
     const s = JSON.parse(localStorage.getItem('platformx.store.v1'));
     s.tasks = s.tasks.length ? s.tasks : [
-      { id: 'task-seed-1', title: '把 Q3 经营数据整理成汇报', mode: 'office', model: 'glm-5.3', project: 'p2', status: 'done', createdAt: Date.now() - 3600000, attachments: [], messages: [{ role: 'user', text: '测试' }] }
+      { id: 'task-seed-1', title: '把 Q3 经营数据整理成汇报', mode: 'office', model: 'glm-5.3-flash', project: 'p2', status: 'done', createdAt: Date.now() - 3600000, attachments: [], messages: [{ role: 'user', text: '测试' }] }
     ];
     localStorage.setItem('platformx.store.v1', JSON.stringify(s));
   });
