@@ -679,6 +679,14 @@ kbd {
 }
 .badge-on::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
 
+.badge-official {
+  display: inline-flex; align-items: center;
+  font-size: 10px; font-weight: 550; line-height: 1;
+  color: #1f4e79; background: #eef4fb; border: 1px solid #d5e4f2;
+  border-radius: 4px; padding: 2px 5px; margin-left: 4px;
+  vertical-align: 1px; white-space: nowrap;
+}
+
 /* 列表型（资料库/任务/自动化） */
 .row-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: #fff; box-shadow: var(--shadow-sm); }
 .row {

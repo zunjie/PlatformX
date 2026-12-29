@@ -2048,7 +2048,7 @@ function renderCollection(kind) {
     const catOk = state.filter === '全部' || it.cat === state.filter;
     const qOk = !q || (it.name + (it.label || '') + it.desc).toLowerCase().includes(q);
     return catOk && qOk;
-  });
+  }).sort((a, b) => (b.official ? 1 : 0) - (a.official ? 1 : 0));
 
   $('#main').innerHTML = `
     ${topbar({ crumb: `<b>${cfg.title}</b><span class="sep">/</span><span>${list.length} 项</span>` })}
@@ -2067,7 +2067,7 @@ function capabilityCard(it, kind, activeSet) {
     <div class="card-top">
       <div class="card-ico ${it.tone || ''}">${icon(capIcon, 15)}</div>
       <div>
-        <div class="card-name">${esc(kind === 'skills' ? it.label : it.name)}</div>
+        <div class="card-name">${esc(kind === 'skills' ? it.label : it.name)}${it.official ? ' <span class="badge-official">官方</span>' : ''}</div>
         <div class="card-sub">${kind === 'skills' ? esc(it.name) : esc(it.cat)}${it.ver ? ' · v' + it.ver : ''}${it.runs ? ' · ' + (it.runs / 1000).toFixed(1) + 'k 次调用' : ''}</div>
       </div>
     </div>
@@ -2090,7 +2090,7 @@ function connectorCard(it, activeSet) {
     <div class="card-top">
       <div class="card-ico ${on ? 'blue' : ''}">${brandBadge(it.name, 16)}</div>
       <div>
-        <div class="card-name">${esc(it.name)}</div>
+        <div class="card-name">${esc(it.name)}${it.official ? ' <span class="badge-official">官方</span>' : ''}</div>
         <div class="card-sub">${esc(it.cat)} · ${esc(it.auth)}</div>
       </div>
       <span class="grow"></span>

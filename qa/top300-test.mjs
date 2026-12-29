@@ -31,7 +31,8 @@ function assert(cond, msg) {
   await p.click('#nav [data-route="experts"]');
   await sleep(600);
   let n = await p.$$eval('.card-grid .card', els => els.length);
-  assert(n === 300, '专家 300 项，实际 ' + n);
+  let expTotal = await p.evaluate(() => EXPERTS.length);
+  assert(n === expTotal, `专家 ${expTotal} 项，实际 ${n}`);
   let c = await cats();
   assert(c.includes('金融与法务') && c.includes('教育与研究'), '专家分类含新分类: ' + JSON.stringify(c));
 
@@ -39,7 +40,8 @@ function assert(cond, msg) {
   await p.click('#nav [data-route="skills"]');
   await sleep(600);
   n = await p.$$eval('.card-grid .card', els => els.length);
-  assert(n === 300, '技能 300 项，实际 ' + n);
+  expTotal = await p.evaluate(() => SKILLS.length);
+  assert(n === expTotal, `技能 ${expTotal} 项，实际 ${n}`);
   c = await cats();
   assert(c.includes('AI 与模型') && c.includes('自动化') && c.includes('通信与协作') && c.includes('系统与运维'),
     '技能分类含新分类: ' + JSON.stringify(c));
@@ -48,7 +50,8 @@ function assert(cond, msg) {
   await p.click('#nav [data-route="connectors"]');
   await sleep(600);
   n = await p.$$eval('.card-grid .card', els => els.length);
-  assert(n === 300, '连接器 300 项，实际 ' + n);
+  expTotal = await p.evaluate(() => CONNECTORS.length);
+  assert(n === expTotal, `连接器 ${expTotal} 项，实际 ${n}`);
   c = await cats();
   assert(c.includes('AI 与模型') && c.includes('部署与云'), '连接器分类含新分类: ' + JSON.stringify(c));
 
@@ -61,7 +64,8 @@ function assert(cond, msg) {
   });
   await sleep(400);
   n = await p.$$eval('.card-grid .card', els => els.length);
-  assert(n === 30, '专家「金融与法务」30 项，实际 ' + n);
+  const finCount = await p.evaluate(() => EXPERTS.filter(e => e.cat === '金融与法务').length);
+  assert(n === finCount, `专家「金融与法务」${finCount} 项，实际 ${n}`);
 
   // 搜索功能：技能搜「代码」应命中多条
   await p.click('#nav [data-route="skills"]');

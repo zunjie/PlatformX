@@ -17,8 +17,8 @@ A pure static single-page workbench with zero build step and zero runtime depend
 | Projects | Multi-project grouping with per-project task statistics |
 | Library | Indexed documents, spreadsheets and links; 10 sample items |
 | Experts | 300 expert roles across 8 domains (Office / Dev / Design / Data / Marketing / Operations / Finance & Legal / Education & Research) |
-| Skills | 300 invocable skills covering documents, coding, design and data processing |
-| Connectors | 300 third-party service connectors in 7 groups, including DingTalk, Slack, Microsoft Teams and Telegram |
+| Skills | 327 invocable skills covering documents, coding, design and data processing |
+| Connectors | 302 third-party service connectors in 7 groups, including DingTalk, Slack, Microsoft Teams and Telegram |
 | Automation | 10 ready-made scheduled task templates (daily digests, weekly reports, data audits, code-review reminders, …) |
 | Plans & Credits | Four membership tiers (Free / Basic / Standard / Pro), daily check-in, monthly credits that expire at month end, per-task-type credit costs, off-peak discounts, unit pricing, top-up packs and usage history |
 | Account | Phone OTP sign-in, WeChat QR sign-in, account linking, cloud sync after sign-in |
@@ -129,7 +129,10 @@ Signed out, the app never calls a billing RPC — it uses a local demo ledger in
 
 ## Version
 
-Current version **v2.14**. Recent changes:/n/n- Top-ups and memberships now run on a server-side real-money ledger: orders, balances and entries are persisted and auditable, with no client write access; 6 billing RPCs and 5 tables added
+Current version **v2.15**. Recent changes:
+
+- Experts / skills / connectors aligned with the real WorkBuddy ecosystem: real entries get an "Official" badge and are pinned to the top, demo entries remain market-explorable; skills expanded to 327 and connectors to 302 (27 real official skills added — cloud-service, library, mini-program-development, buddy-image-processing, buddy-multimodal-generation, workbuddy-html, workbuddy-sheetagent, workbuddy-xmind, workbuddy-finance-skill — plus the Agent Mail connector)
+- Top-ups and memberships now run on a server-side real-money ledger: orders, balances and entries are persisted and auditable, with no client write access; 6 billing RPCs and 5 tables added
 
 - Plans & credits rebuilt as a credit-membership model (inspired by Jimeng AI): four tiers, daily check-in, monthly credits expiring at month end, per-task-type costs and off-peak discounts
 - Mobile download entries (iOS / Android / HarmonyOS, with QR code) temporarily removed; the implementation stays in git history and can be restored
@@ -137,7 +140,6 @@ Current version **v2.14**. Recent changes:/n/n- Top-ups and memberships now run 
 - Cloud SDK vendored locally, removing the jsdelivr CDN dependency (no more blank screens or silent downgrades on network hiccups)
 - Brand icon system: 190 authentic vector logos + 110 Chinese-brand monograms
 - Skills / experts / connectors expanded to 300 each, in 8 domains
-
 ## Notice
 
 The UI and data are for demonstration. Model capabilities, connector status and credit history are front-end mock data; replace `js/data.js` with API responses for real integration.

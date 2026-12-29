@@ -145,7 +145,8 @@ const EXPERTS = [
       "pptx"
     ],
     "runs": 38072,
-    "installed": false
+    "installed": false,
+    "official": true
   },
   {
     "id": "e7",
@@ -731,7 +732,8 @@ const EXPERTS = [
       "terminal"
     ],
     "runs": 4184,
-    "installed": false
+    "installed": false,
+    "official": true
   },
   {
     "id": "e46",
@@ -3836,7 +3838,8 @@ const EXPERTS = [
       "pdf"
     ],
     "runs": 24136,
-    "installed": false
+    "installed": false,
+    "official": true
   },
   {
     "id": "e253",
@@ -3881,7 +3884,8 @@ const EXPERTS = [
       "pdf"
     ],
     "runs": 43944,
-    "installed": false
+    "installed": false,
+    "official": true
   },
   {
     "id": "e256",
@@ -4196,7 +4200,8 @@ const EXPERTS = [
       "pdf"
     ],
     "runs": 61688,
-    "installed": false
+    "installed": false,
+    "official": true
   },
   {
     "id": "e277",
@@ -4573,7 +4578,8 @@ const SKILLS = [
       "format"
     ],
     "runs": 80320,
-    "installed": false
+    "installed": false,
+    "official": true
   },
   {
     "id": "s2",
@@ -4587,7 +4593,8 @@ const SKILLS = [
       "format"
     ],
     "runs": 47088,
-    "installed": false
+    "installed": false,
+    "official": true
   },
   {
     "id": "s3",
@@ -4615,7 +4622,8 @@ const SKILLS = [
       "format"
     ],
     "runs": 14624,
-    "installed": true
+    "installed": true,
+    "official": true
   },
   {
     "id": "s5",
@@ -5609,7 +5617,8 @@ const SKILLS = [
       "preview"
     ],
     "runs": 77784,
-    "installed": false
+    "installed": false,
+    "official": true
   },
   {
     "id": "s76",
@@ -5749,7 +5758,8 @@ const SKILLS = [
       "preview"
     ],
     "runs": 73728,
-    "installed": false
+    "installed": false,
+    "official": true
   },
   {
     "id": "s86",
@@ -8760,7 +8770,306 @@ const SKILLS = [
     ],
     "runs": 36224,
     "installed": true
+  },
+
+  {
+    "id": "s301",
+    "name": "docx",
+    "label": "Word 文档",
+    "cat": "办公",
+    "desc": "创建、读取、编辑、格式化与美化 Microsoft Word .docx 文档。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s302",
+    "name": "xlsx",
+    "label": "Excel 表格",
+    "cat": "办公",
+    "desc": "全生命周期 Excel：建表、公式、图表、透视与格式化。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s303",
+    "name": "pdf",
+    "label": "PDF 处理",
+    "cat": "办公",
+    "desc": "提取文本表格、创建、合并拆分、加水印加密、OCR 与表单。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s304",
+    "name": "pdfkit-py",
+    "label": "PDF 编辑",
+    "cat": "办公",
+    "desc": "对已有 PDF 进行读取、提取、编辑、合并、拆分、转换、水印、加密。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s305",
+    "name": "kdocs",
+    "label": "金山文档",
+    "cat": "办公",
+    "desc": "操作 WPS 云文档（kdocs.cn），知识存入、文档转 Markdown、表格美化。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s306",
+    "name": "wecom-unified",
+    "label": "企业微信",
+    "cat": "办公",
+    "desc": "企业微信全套：通讯录、文档、表格、日程、会议、待办、微盘、邮件、消息。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s307",
+    "name": "workbuddy-sheetagent",
+    "label": "表格智能体",
+    "cat": "办公",
+    "desc": "表格任务统一入口：读取、查询、编辑、分析、清洗、透视、公式、图表。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s308",
+    "name": "workbuddy-xmind",
+    "label": "思维导图",
+    "cat": "办公",
+    "desc": "创建、理解与编辑思维导图（.xmind），增删节点、调结构、改样式。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s309",
+    "name": "cloud-service",
+    "label": "云服务",
+    "cat": "开发",
+    "desc": "网站/小程序托管后端：云数据库、文件存储、用户认证、免密钥大模型调用。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s310",
+    "name": "library",
+    "label": "资料库",
+    "cat": "开发",
+    "desc": "创建、编辑、组织、搜索、分享云上文档/表格/HTML/链接/网盘文件。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s311",
+    "name": "mini-program-development",
+    "label": "小程序开发",
+    "cat": "开发",
+    "desc": "创建、修改、预览与托管发布微信小程序。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s312",
+    "name": "workbuddy-html",
+    "label": "数据看板",
+    "cat": "开发",
+    "desc": "关联表格/外部数据源的 HTML 工作台、看板、收集表、跟踪器。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s313",
+    "name": "workbuddy-finance-skill",
+    "label": "金融技能",
+    "cat": "开发",
+    "desc": "金融/投资/股票/基金/量化/选股/期权等金融场景总入口。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s314",
+    "name": "sites",
+    "label": "站点发布",
+    "cat": "开发",
+    "desc": "把本地项目部署、发布为在线链接，或下线分享链接。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s315",
+    "name": "expert-manager",
+    "label": "专家管理",
+    "cat": "开发",
+    "desc": "专家包全生命周期：转化、修改、合规检查、批量更新、质量审查。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s316",
+    "name": "skill-creator",
+    "label": "技能创建",
+    "cat": "开发",
+    "desc": "创建/更新扩展 WorkBuddy 能力的技能（Skill）。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s317",
+    "name": "plugin-creator",
+    "label": "插件创建",
+    "cat": "开发",
+    "desc": "创建和维护插件：技能、连接器（MCP）与 CLI 的组合能力包。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s318",
+    "name": "buddy-image-processing",
+    "label": "图像处理",
+    "cat": "设计",
+    "desc": "去文字水印、通用增强、人像美化、图像修复、通用抠图。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s319",
+    "name": "buddy-multimodal-generation",
+    "label": "多模态生成",
+    "cat": "设计",
+    "desc": "生成 3D 模型或模板化图生视频效果。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s320",
+    "name": "geo-map-compliance-guard",
+    "label": "地图合规",
+    "cat": "开发",
+    "desc": "地图生成/可视化/路径/位置服务强制合规，严守中国地图数据规范。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s321",
+    "name": "marketplace-skill-installer",
+    "label": "技能安装",
+    "cat": "开发",
+    "desc": "一句话搜索并安装 Skill 到 WorkBuddy。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s322",
+    "name": "recommend-experts",
+    "label": "专家推荐",
+    "cat": "开发",
+    "desc": "按任务推荐专家角色或多角色协作。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s323",
+    "name": "recommend-plugins",
+    "label": "插件推荐",
+    "cat": "开发",
+    "desc": "为任务推荐外部应用/服务/API/MCP 的连接器与插件。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s324",
+    "name": "local-office-edit",
+    "label": "本地办公编辑",
+    "cat": "办公",
+    "desc": "实时读写本机 Office/WPS 文件，所见即所得编辑。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s325",
+    "name": "office-routing",
+    "label": "办公路由",
+    "cat": "办公",
+    "desc": "本地 pdf/doc/ppt/xmind 等办公任务路由入口。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s326",
+    "name": "humanizer",
+    "label": "文本润色",
+    "cat": "办公",
+    "desc": "把 AI 文本改写得更自然、像人写。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
+  },
+  {
+    "id": "s327",
+    "name": "self-improving-agent",
+    "label": "自改进智能体",
+    "cat": "开发",
+    "desc": "自我改进与迭代的智能体能力。",
+    "tools": ["use"],
+    "runs": 0,
+    "installed": false,
+    "official": true
   }
+
 ];
 
 const CONNECTORS = [
@@ -8770,7 +9079,8 @@ const CONNECTORS = [
     "cat": "协作",
     "desc": "消息、日程、文档与审批流，任务结果可推送群。",
     "auth": "OAuth",
-    "status": "disconnected"
+    "status": "disconnected",
+    "official": true
   },
   {
     "id": "c2",
@@ -8838,7 +9148,8 @@ const CONNECTORS = [
     "cat": "协作",
     "desc": "会议创建、纪要与会后转写。",
     "auth": "OAuth",
-    "status": "disconnected"
+    "status": "disconnected",
+    "official": true
   },
   {
     "id": "c10",
@@ -9114,7 +9425,8 @@ const CONNECTORS = [
     "cat": "文档",
     "desc": "读写在线文档与智能表格。",
     "auth": "OAuth",
-    "status": "disconnected"
+    "status": "disconnected",
+    "official": true
   },
   {
     "id": "c44",
@@ -9122,7 +9434,8 @@ const CONNECTORS = [
     "cat": "文档",
     "desc": "页面、数据库与知识库同步。",
     "auth": "OAuth",
-    "status": "disconnected"
+    "status": "disconnected",
+    "official": true
   },
   {
     "id": "c45",
@@ -9461,7 +9774,8 @@ const CONNECTORS = [
     "desc": "仓库、Issue、PR 与 Actions。",
     "auth": "OAuth",
     "status": "connected",
-    "account": "已授权账号"
+    "account": "已授权账号",
+    "official": true
   },
   {
     "id": "c86",
@@ -11218,6 +11532,25 @@ const CONNECTORS = [
     "auth": "API Key",
     "status": "connected",
     "account": "已授权账号"
+  },
+
+  {
+    "id": "c301",
+    "name": "金山文档",
+    "cat": "文档",
+    "desc": "WPS 云文档：文档、表格、智能表格、知识库与分享。",
+    "auth": "OAuth",
+    "status": "disconnected",
+    "official": true
+  },
+  {
+    "id": "c302",
+    "name": "智能体邮箱",
+    "cat": "协作",
+    "desc": "Agent Mail 智能体邮箱：收发邮件、管理附件与对话。",
+    "auth": "OAuth",
+    "status": "disconnected",
+    "official": true
   }
 ];
 
