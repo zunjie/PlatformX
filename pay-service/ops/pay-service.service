@@ -1,0 +1,42 @@
+[Unit]
+Description=PlatformX pay service (WeChat Pay / Alipay)
+Documentation=https://github.com/zunjie/PlatformX
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pay
+Group=pay
+WorkingDirectory=/opt/platformx/pay-service
+EnvironmentFile=/etc/platformx-pay/pay.env
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+KillSignal=SIGTERM
+
+# 失败太频繁就停下来，避免无意义重启刷日志
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# 加固：只读系统、独立 tmp、不拿额外权限
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryMax=512M
+TasksMax=256
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=platformx-pay
+
+[Install]
+WantedBy=multi-user.target
