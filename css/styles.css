@@ -1241,3 +1241,48 @@ kbd {
 .acct-sync.synced { color: var(--green); }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 
+/* ------------------------------ 记忆与进化 ------------------------------ */
+.evo-hero {
+  display: flex; align-items: center; gap: 16px;
+  padding: 20px; margin-bottom: 14px;
+  border-radius: var(--r-md); border: 1px solid var(--line);
+  background: linear-gradient(120deg, rgba(113,56,192,.10), rgba(113,56,192,.02) 60%);
+}
+.evo-badge {
+  width: 56px; height: 56px; flex: 0 0 56px; display: grid; place-items: center;
+  border-radius: 14px; color: var(--design);
+  background: rgba(113,56,192,.12); border: 1px solid rgba(113,56,192,.22);
+}
+.evo-info { flex: 1; min-width: 0; }
+.evo-title { font-size: 17px; font-weight: 650; color: var(--text); display: flex; align-items: center; gap: 10px; }
+.evo-title b { color: var(--design); }
+.evo-next { font-size: 11.5px; font-weight: 500; color: var(--text-3); }
+.evo-xp { font-size: 12px; color: var(--text-2); margin: 4px 0 8px; font-family: var(--mono); }
+.evo-bar { height: 8px; border-radius: 99px; background: var(--bg-hover); overflow: hidden; }
+.evo-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #7138c0, #9a5fd6); transition: width .5s ease; }
+
+.evo-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+.evo-stat {
+  padding: 14px 16px; border-radius: var(--r-md); border: 1px solid var(--line);
+  background: var(--card); display: flex; flex-direction: column; gap: 4px;
+}
+.evo-stat b { font-size: 20px; font-weight: 650; color: var(--text); font-family: var(--mono); }
+.evo-stat span { font-size: 12px; color: var(--text-3); }
+
+.mem-sec { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 4px 0 12px; letter-spacing: .02em; }
+.mem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.mem-card { padding: 16px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--card); }
+.mem-card-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 12px; }
+.mem-empty { font-size: 12.5px; color: var(--text-3); line-height: 1.7; }
+.mem-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.mem-bar-row:last-child { margin-bottom: 0; }
+.mem-bar-label { flex: 0 0 auto; min-width: 74px; font-size: 12.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mem-bar-track { flex: 1; height: 6px; border-radius: 99px; background: var(--bg-hover); overflow: hidden; }
+.mem-bar-track i { display: block; height: 100%; border-radius: 99px; background: var(--design); opacity: .75; }
+.mem-bar-count { flex: 0 0 auto; font-size: 11px; color: var(--text-3); font-family: var(--mono); }
+
+@media (max-width: 1024px) {
+  .evo-stats { grid-template-columns: repeat(2, 1fr); }
+  .mem-grid { grid-template-columns: 1fr; }
+}
+

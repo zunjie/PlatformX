@@ -11674,7 +11674,8 @@ const NAV = [
   { group: '工作台', items: [
     { route: 'tasks', label: '任务', icon: 'clock' },
     { route: 'projects', label: '项目', icon: 'folder' },
-    { route: 'library', label: '资料库', icon: 'database' }
+    { route: 'library', label: '资料库', icon: 'database' },
+    { route: 'memory', label: '记忆与进化', icon: 'brain' }
   ]},
   { group: '能力', items: [
     { route: 'experts', label: '专家', icon: 'users' },

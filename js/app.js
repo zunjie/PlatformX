@@ -342,6 +342,9 @@ function defaultStore() {
     plan: 'trial',
     credits: 100,
     creditLog: [],
+    // 记忆与进化：memory 记用户偏好（模式/模型/项目频次），evolution 记成长值/等级/统计
+    memory: { modes: {}, models: {}, projects: {} },
+    evolution: { xp: 0, level: 1, stats: { tasks: 0, calls: 0, activeDays: 0, lastActive: null, days: {} } },
     settings: { baseUrl: 'https://api.platformx.local/v1', apiKey: 'px-••••••••••••••••', temperature: 0.6, maxTokens: 8192, workspace: 'C:/Users/lujie/PlatformX', theme: 'dark', telemetry: false }
   };
 }
@@ -376,8 +379,30 @@ function normalizePlan() {
     store.creditPeriod = { start: monthStart(), expires: monthEnd(), granted: 0 };
   }
   if (typeof store.streak !== 'number') store.streak = 0;
+  normalizeMemory();
   ensureCreditPeriod();
   saveStore();   // 首次启动即落盘，保证本地存储始终可读
+}
+
+/* 记忆与进化：兼容旧数据，补全缺失字段 */
+function normalizeMemory() {
+  if (!store.memory || typeof store.memory !== 'object') {
+    store.memory = { modes: {}, models: {}, projects: {} };
+  }
+  for (const k of ['modes', 'models', 'projects']) {
+    if (!store.memory[k] || typeof store.memory[k] !== 'object') store.memory[k] = {};
+  }
+  if (!store.evolution || typeof store.evolution !== 'object') {
+    store.evolution = { xp: 0, level: 1, stats: { tasks: 0, calls: 0, activeDays: 0, lastActive: null, days: {} } };
+  }
+  if (typeof store.evolution.xp !== 'number') store.evolution.xp = 0;
+  if (typeof store.evolution.level !== 'number') store.evolution.level = levelFromXp(store.evolution.xp);
+  if (!store.evolution.stats || typeof store.evolution.stats !== 'object') {
+    store.evolution.stats = { tasks: 0, calls: 0, activeDays: 0, lastActive: null, days: {} };
+  }
+  const st = store.evolution.stats;
+  for (const k of ['tasks', 'calls', 'activeDays']) if (typeof st[k] !== 'number') st[k] = 0;
+  if (!st.days || typeof st.days !== 'object') st.days = {};
 }
 
 /* 内置模型 + 已保存的自定义模型合并为可选列表 */
@@ -400,6 +425,89 @@ function saveStore() {
       project: state.project
     }));
   } catch (e) { /* 存储超限时静默失败 */ }
+}
+
+/* ------------------------------ 记忆与进化 ------------------------------ */
+/* 记忆：累计用户偏好（模式/模型/项目）使用频次，用于下次自动带出常用项。
+ * 进化：按行为累计成长值(xp) → 等级 → 称号；同时记录使用统计。
+ */
+
+const EVO_LEVELS = [
+  { level: 1, min: 0,    title: '初识' },
+  { level: 2, min: 50,   title: '上手' },
+  { level: 3, min: 150,  title: '熟练' },
+  { level: 4, min: 400,  title: '进阶' },
+  { level: 5, min: 900,  title: '专家' },
+  { level: 6, min: 1800, title: '大师' },
+  { level: 7, min: 3500, title: '宗师' }
+];
+
+function levelFromXp(xp) {
+  let lv = 1;
+  for (const L of EVO_LEVELS) if (xp >= L.min) lv = L.level;
+  return lv;
+}
+function levelMeta(lv) {
+  return EVO_LEVELS.find(L => L.level === lv) || EVO_LEVELS[0];
+}
+function nextLevelMeta(lv) {
+  return EVO_LEVELS.find(L => L.level === lv + 1) || null;
+}
+function evolutionTitle() { return levelMeta(store.evolution.level).title; }
+
+/* 统一采集入口：给某个维度的偏好 +1，并按动作加成长值 */
+function track(ev) {
+  normalizeMemory();
+  const m = store.memory;
+  if (ev.mode) m.modes[ev.mode] = (m.modes[ev.mode] || 0) + 1;
+  if (ev.model) m.models[ev.model] = (m.models[ev.model] || 0) + 1;
+  if (ev.project) m.projects[ev.project] = (m.projects[ev.project] || 0) + 1;
+  addXp(ev.xp || 0);
+  saveStore();
+}
+
+/* 加成长值并自动升级 */
+function addXp(n) {
+  if (!n || n <= 0) return;
+  store.evolution.xp += n;
+  store.evolution.level = levelFromXp(store.evolution.xp);
+  touchActive();
+}
+
+/* 活跃天数统计（当天只计一次） */
+function touchActive() {
+  const st = store.evolution.stats;
+  const today = new Date().toISOString().slice(0, 10);
+  if (!st.days[today]) { st.days[today] = true; st.activeDays++; }
+  st.lastActive = today;
+}
+
+/* 记录任务与调用统计 */
+function bumpStat(key, n = 1) {
+  const st = store.evolution.stats;
+  if (key === 'tasks') st.tasks += n;
+  if (key === 'calls') st.calls += n;
+  touchActive();
+  saveStore();
+}
+
+/* 偏好 Top N：按频次降序返回 [{key, count}] */
+function topPrefs(obj, n = 3) {
+  return Object.entries(obj || {})
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+    .map(([k, c]) => ({ key: k, count: c }));
+}
+
+/* 常用模式/模型/项目（给首页自动带出用） */
+function favoriteMode() { const t = topPrefs(store.memory.modes, 1)[0]; return t ? t.key : null; }
+function favoriteModel() { const t = topPrefs(store.memory.models, 1)[0]; return t ? t.key : null; }
+function favoriteProject() { const t = topPrefs(store.memory.projects, 1)[0]; return t ? t.key : null; }
+
+/* 清空全部记忆（保留进化等级，避免等级被一键清零造成损失感） */
+function clearMemory() {
+  store.memory = { modes: {}, models: {}, projects: {} };
+  saveStore();
 }
 
 /* ------------------------------ 云服务适配层 ------------------------------ */
@@ -1928,6 +2036,10 @@ async function runTask(task, prompt) {
   msg.artifacts = plan.artifacts;
   task.status = 'done';
   task.__run = null;
+  // 记忆与进化：任务完成计一次任务/调用，并把本次用的模式·模型·项目沉淀进偏好
+  bumpStat('tasks');
+  bumpStat('calls');
+  track({ mode: task.mode, model: task.model, project: task.project, xp: 20 });
   refreshTaskUI(task);
   renderContext();
   renderNav();
@@ -2108,6 +2220,81 @@ function connectorCard(it, activeSet) {
 }
 
 /* ------------------------------ 项目 ------------------------------ */
+/* ------------------------------ 记忆与进化 ------------------------------ */
+function renderMemory() {
+  normalizeMemory();
+  const evo = store.evolution;
+  const st = evo.stats;
+  const lv = evo.level;
+  const cur = levelMeta(lv);
+  const nxt = nextLevelMeta(lv);
+
+  // 等级进度：当前等级到下一等级的进度百分比
+  let pct = 100;
+  if (nxt) pct = Math.round((evo.xp - cur.min) / (nxt.min - cur.min) * 100);
+  const xpLabel = nxt ? `${evo.xp} / ${nxt.min}` : `${evo.xp}`;
+
+  // 偏好映射：id -> 可读名称
+  const modeName = id => { const m = MODES.find(x => x.id === id); return m ? `${m.name}模式` : id; };
+  const modelName = id => { const m = [...MODELS, ...(store.customModels || [])].find(x => x.id === id); return m ? m.name : id; };
+  const projectName = id => { const p = PROJECTS.find(x => x.id === id); return p ? p.name : id; };
+
+  const modes = topPrefs(store.memory.modes, 5);
+  const models = topPrefs(store.memory.models, 5);
+  const projects = topPrefs(store.memory.projects, 5);
+
+  const totalMem = Object.keys(store.memory.modes).length + Object.keys(store.memory.models).length + Object.keys(store.memory.projects).length;
+
+  // 偏好条：横向条形图，用计数做宽度
+  const prefBar = (label, count, max) => `
+    <div class="mem-bar-row">
+      <span class="mem-bar-label">${esc(label)}</span>
+      <div class="mem-bar-track"><i style="width:${Math.max(8, Math.round(count / max * 100))}%"></i></div>
+      <span class="mem-bar-count">${count} 次</span>
+    </div>`;
+
+  const prefBlock = (title, items, nameFn, empty) => {
+    if (!items.length) return `<div class="mem-card">
+      <div class="mem-card-title">${title}</div>
+      <div class="mem-empty">${empty}</div>
+    </div>`;
+    const max = items[0].count;
+    return `<div class="mem-card">
+      <div class="mem-card-title">${title}</div>
+      ${items.map(it => prefBar(nameFn(it.key), it.count, max)).join('')}
+    </div>`;
+  };
+
+  $('#main').innerHTML = `
+    ${topbar({ crumb: `<b>记忆与进化</b>` })}
+    <div class="scroll"><div class="page">
+      ${pageHead('记忆与进化', '平台会记住你的使用偏好，并随时间积累成长值、解锁更高称号。数据仅保存在本机。', `<button class="ghost-btn" data-act="clear-memory">${icon('trash', 13)} 清空记忆</button>`)}
+
+      <div class="evo-hero">
+        <div class="evo-badge">${icon('brain', 26)}</div>
+        <div class="evo-info">
+          <div class="evo-title">Lv.${lv} <b>${cur.title}</b>${nxt ? `<span class="evo-next">下一级 · ${nxt.title}</span>` : ''}</div>
+          <div class="evo-xp">成长值 ${xpLabel}</div>
+          <div class="evo-bar"><i style="width:${pct}%"></i></div>
+        </div>
+      </div>
+
+      <div class="evo-stats">
+        <div class="evo-stat"><b>${st.tasks}</b><span>完成任务</span></div>
+        <div class="evo-stat"><b>${st.calls}</b><span>能力调用</span></div>
+        <div class="evo-stat"><b>${st.activeDays}</b><span>活跃天数</span></div>
+        <div class="evo-stat"><b>${totalMem}</b><span>记忆条目</span></div>
+      </div>
+
+      <h3 class="mem-sec">偏好记忆</h3>
+      <div class="mem-grid">
+        ${prefBlock('常用模式', modes, modeName, '还没有使用记录，切换几次模式后这里会出现你的常用项。')}
+        ${prefBlock('常用模型', models, modelName, '还没有使用记录，切换模型后这里会显示你的偏好。')}
+        ${prefBlock('常用项目', projects, projectName, '还没有使用记录，关联项目后这里会显示你的偏好。')}
+      </div>
+    </div></div>`;
+}
+
 function renderProjects() {
   const q = state.query.trim().toLowerCase();
   const list = PROJECTS.filter(p => !q || (p.name + p.desc + p.repo).toLowerCase().includes(q));
@@ -2643,6 +2830,7 @@ function navigate(route, opts = {}) {
     case 'tasks': renderTasks(); break;
     case 'projects': renderProjects(); break;
     case 'library': renderLibrary(); break;
+    case 'memory': renderMemory(); break;
     case 'experts':
     case 'skills':
     case 'connectors': renderCollection(route); break;
@@ -2854,6 +3042,7 @@ function modelPopover(anchor) {
     <div class="pop-foot"><button class="pop-item pop-action" data-act="add-model"><span class="pop-plus">${icon('plus', 14)}</span><span class="pm-name">添加自定义模型</span></button></div>`;
   openPopover(anchor, html, id => {
     state.model = id;
+    track({ model: id, xp: 5 });
     if (state.route === 'task') {
       const t = state.tasks.find(x => x.id === state.currentTaskId);
       if (t) { t.model = id; saveStore(); }
@@ -3191,6 +3380,7 @@ function saveModelForm(editId) {
   syncModelList();
   state.model = rec.id;
   store.model = rec.id;
+  track({ model: rec.id, xp: 10 });
   saveStore();
   state.__lastProbe = null;
   closeModal();
@@ -3259,6 +3449,7 @@ function projectPopover(anchor) {
       </button>`).join('')}`;
   openPopover(anchor, html, id => {
     state.project = id || null;
+    if (id) track({ project: id, xp: 5 });
     if (state.route === 'task') {
       const t = state.tasks.find(x => x.id === state.currentTaskId);
       if (t) { t.project = id || null; saveStore(); }
@@ -3417,6 +3608,13 @@ async function handleClick(e) {
       setTimeout(() => ($('#composer-home') || {}).focus?.(), 60);
       break;
     case 'back': navigate('home'); break;
+    case 'clear-memory':
+      if (confirm('确定清空全部偏好记忆吗？成长等级与使用统计会保留。')) {
+        clearMemory();
+        renderMemory();
+        toast('偏好记忆已清空');
+      }
+      break;
     case 'open-task': navigate('task', { id }); break;
     case 'open-task-from-modal': closeModal(); navigate('task', { id }); break;
     case 'share': toast('分享链接已复制到剪贴板'); break;
@@ -3518,7 +3716,7 @@ async function handleClick(e) {
     case 'confirm-pay': await confirmPay(); break;
     case 'go-plans': closeModal(); navigate('plans'); break;
     case 'login': closeModal(); openLoginModal(); break;
-    case 'set-mode': state.mode = el.dataset.mode; syncComposer(); break;
+    case 'set-mode': state.mode = el.dataset.mode; track({ mode: el.dataset.mode, xp: 5 }); syncComposer(); break;
     case 'send': state.__send && state.__send(); break;
     case 'voice-input': toggleVoice(); break;
     case 'enhance-prompt': enhancePrompt(); break;
@@ -3531,6 +3729,7 @@ async function handleClick(e) {
       if (!t) break;
       state.mode = t.mode;
       state.project = t.mode === 'office' ? 'p2' : t.mode === 'dev' ? 'p1' : 'p3';
+      track({ mode: t.mode, project: state.project, xp: 8 });
       navigate('home');
       const ta = $('#composer-home');
       if (ta) { ta.value = t.prompt; autosize(ta); ta.focus(); }
@@ -3573,6 +3772,7 @@ async function handleClick(e) {
     case 'new-task-in-project':
       closeModal();
       state.project = id;
+      track({ project: id, xp: 5 });
       state.currentTaskId = null;
       navigate('home');
       setTimeout(() => ($('#composer-home') || {}).focus?.(), 60);
@@ -3725,7 +3925,7 @@ function bindGlobal() {
     const el = e.target.closest('[data-setting]');
     if (!el) return;
     const k = el.dataset.setting;
-    if (k === 'model') { state.model = el.value; store.model = el.value; syncComposer(); }
+    if (k === 'model') { state.model = el.value; store.model = el.value; syncComposer(); track({ model: el.value, xp: 5 }); }
     else store.settings[k] = el.value;
     saveStore();
     toast('设置已保存');
