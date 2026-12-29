@@ -3662,7 +3662,6 @@ function bindGlobal() {
   });
 
   $('#new-task').addEventListener('click', () => { state.currentTaskId = null; navigate('home'); setTimeout(() => ($('#composer-home') || {}).focus?.(), 60); });
-  $('#search-trigger').addEventListener('click', openPalette);
   $('#sidebar-fold').addEventListener('click', () => $('#app').classList.toggle('sidebar-collapsed'));
   $('#modal-overlay').addEventListener('click', e => { if (e.target.id === 'modal-overlay') closeModal(); });
   $('#palette-overlay').addEventListener('click', e => { if (e.target.id === 'palette-overlay') $('#palette-overlay').hidden = true; });
